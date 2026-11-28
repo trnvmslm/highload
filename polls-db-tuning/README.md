@@ -1,6 +1,6 @@
 # SIS #3 — Database tuning: Polls & Voting on PostgreSQL
 
-Database layer of the Polls & Voting service from SIS #1 (topic T8) and SIS #2, tuned step by step for its workload:
+Database layer of the Polls and Voting service, tuned step by step for its workload:
 
 1. schema and indexes designed for the queries;
 2. query plans checked with `EXPLAIN ANALYZE`;
