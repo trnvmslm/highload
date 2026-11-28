@@ -1,0 +1,8 @@
+Insert on votes  (cost=0.00..0.01 rows=0 width=0) (actual time=0.171..0.171 rows=0 loops=1)
+  Buffers: shared hit=49
+  ->  Result  (cost=0.00..0.01 rows=1 width=30) (actual time=0.037..0.037 rows=1 loops=1)
+        Buffers: shared hit=13
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.066 ms
+Execution Time: 0.186 ms

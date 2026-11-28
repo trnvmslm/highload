@@ -1,0 +1,14 @@
+Sort  (cost=46.95..46.96 rows=4 width=10) (actual time=0.188..0.189 rows=4 loops=1)
+  Sort Key: votes.option_id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=9
+  ->  HashAggregate  (cost=46.88..46.91 rows=4 width=10) (actual time=0.185..0.186 rows=4 loops=1)
+        Group Key: votes.option_id
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=9
+        ->  Index Only Scan using votes_p3_pkey on votes_p3 votes  (cost=0.42..41.89 rows=998 width=2) (actual time=0.008..0.102 rows=1000 loops=1)
+              Index Cond: (poll_id = '750'::smallint)
+              Heap Fetches: 1
+              Buffers: shared hit=9
+Planning Time: 0.041 ms
+Execution Time: 0.200 ms

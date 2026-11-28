@@ -1,0 +1,20 @@
+Sort  (cost=24.03..24.04 rows=4 width=31) (actual time=0.041..0.042 rows=4 loops=1)
+  Sort Key: o.option_id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=9
+  ->  Nested Loop  (cost=4.59..23.99 rows=4 width=31) (actual time=0.026..0.034 rows=4 loops=1)
+        Buffers: shared hit=9
+        ->  Index Scan using polls_pkey on polls p  (cost=0.28..8.29 rows=1 width=28) (actual time=0.008..0.008 rows=1 loops=1)
+              Index Cond: (poll_id = '750'::smallint)
+              Buffers: shared hit=3
+        ->  Bitmap Heap Scan on poll_options o  (cost=4.31..15.65 rows=4 width=19) (actual time=0.016..0.023 rows=4 loops=1)
+              Recheck Cond: (poll_id = '750'::smallint)
+              Heap Blocks: exact=4
+              Buffers: shared hit=6
+              ->  Bitmap Index Scan on poll_options_pkey  (cost=0.00..4.31 rows=4 width=0) (actual time=0.012..0.012 rows=4 loops=1)
+                    Index Cond: (poll_id = '750'::smallint)
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=83
+Planning Time: 0.145 ms
+Execution Time: 0.062 ms

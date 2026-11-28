@@ -1,0 +1,24 @@
+Finalize GroupAggregate  (cost=13581.11..13585.27 rows=4 width=10) (actual time=86.146..89.065 rows=4 loops=1)
+  Group Key: option_id
+  Buffers: shared hit=7426
+  ->  Gather Merge  (cost=13581.11..13585.19 rows=8 width=10) (actual time=86.126..89.054 rows=12 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=7426
+        ->  Partial GroupAggregate  (cost=12581.09..12584.24 rows=4 width=10) (actual time=84.056..84.084 rows=4 loops=3)
+              Group Key: option_id
+              Buffers: shared hit=7426
+              ->  Sort  (cost=12581.09..12582.13 rows=415 width=2) (actual time=84.034..84.049 rows=333 loops=3)
+                    Sort Key: option_id
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=7426
+                    Worker 0:  Sort Method: quicksort  Memory: 25kB
+                    Worker 1:  Sort Method: quicksort  Memory: 25kB
+                    ->  Parallel Seq Scan on votes  (cost=0.00..12563.04 rows=415 width=2) (actual time=0.022..83.969 rows=333 loops=3)
+                          Filter: (poll_id = '750'::smallint)
+                          Rows Removed by Filter: 333013
+                          Buffers: shared hit=7354
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.070 ms
+Execution Time: 89.101 ms
