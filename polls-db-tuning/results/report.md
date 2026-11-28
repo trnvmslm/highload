@@ -17,41 +17,41 @@ Data: 1,000 polls, 4,000 options, 1,000,000 votes (1,000 per poll).
 
 | Stage | Operation | p50 ms | p95 ms | p99 ms | Throughput rps | Errors |
 |---|---|---|---|---|---|---|
-| 1-baseline | GetPoll | 788.43 | 977.82 | 1100.99 | 10 | 0 |
-| 1-baseline | GetResults | 724.48 | 921.87 | 1003.80 | 11 | 0 |
-| 1-baseline | CastVote | 721.93 | 999.27 | 1092.22 | 2 | 0 |
-| 1-baseline | All | 755.59 | 953.97 | 1060.46 | 23 | 0 |
-| 2-indexes | GetPoll | 73.35 | 107.02 | 122.01 | 103 | 0 |
-| 2-indexes | GetResults | 62.15 | 95.84 | 110.85 | 108 | 0 |
-| 2-indexes | CastVote | 77.90 | 119.14 | 140.78 | 21 | 0 |
-| 2-indexes | All | 68.22 | 104.54 | 121.35 | 232 | 0 |
-| 3-partitioning | GetPoll | 70.46 | 104.38 | 117.11 | 106 | 0 |
-| 3-partitioning | GetResults | 61.10 | 91.43 | 110.75 | 111 | 0 |
-| 3-partitioning | CastVote | 76.40 | 111.70 | 124.69 | 22 | 0 |
-| 3-partitioning | All | 66.48 | 100.72 | 116.67 | 238 | 0 |
-| 4-pooling | GetPoll | 3.07 | 6.16 | 8.06 | 2217 | 0 |
-| 4-pooling | GetResults | 1.66 | 4.31 | 6.63 | 2310 | 0 |
-| 4-pooling | CastVote | 8.31 | 13.46 | 16.04 | 449 | 0 |
-| 4-pooling | All | 2.68 | 8.26 | 12.41 | 4976 | 0 |
-| 5-replica | GetPoll | 3.78 | 7.23 | 8.94 | 2377 | 0 |
-| 5-replica | GetResults | 1.95 | 5.48 | 7.47 | 2477 | 0 |
-| 5-replica | CastVote | 0.82 | 2.23 | 3.75 | 482 | 0 |
-| 5-replica | All | 2.82 | 6.37 | 8.35 | 5336 | 0 |
+| 1-baseline | GetPoll | 1401.73 | 2009.47 | 2398.84 | 5 | 0 |
+| 1-baseline | GetResults | 1304.43 | 1999.16 | 2298.79 | 5 | 0 |
+| 1-baseline | CastVote | 1600.07 | 2297.46 | 2407.53 | 1 | 0 |
+| 1-baseline | All | 1399.86 | 2095.98 | 2395.21 | 11 | 0 |
+| 2-indexes | GetPoll | 102.08 | 185.28 | 193.40 | 70 | 0 |
+| 2-indexes | GetResults | 97.72 | 178.16 | 189.16 | 73 | 0 |
+| 2-indexes | CastVote | 100.62 | 182.82 | 191.18 | 14 | 0 |
+| 2-indexes | All | 99.91 | 182.71 | 190.69 | 158 | 0 |
+| 3-partitioning | GetPoll | 102.76 | 186.52 | 195.52 | 68 | 0 |
+| 3-partitioning | GetResults | 98.59 | 180.57 | 189.49 | 71 | 0 |
+| 3-partitioning | CastVote | 101.60 | 187.16 | 194.25 | 14 | 0 |
+| 3-partitioning | All | 100.74 | 184.32 | 193.04 | 152 | 0 |
+| 4-pooling | GetPoll | 7.38 | 12.40 | 21.28 | 1179 | 0 |
+| 4-pooling | GetResults | 3.60 | 6.93 | 9.61 | 1229 | 0 |
+| 4-pooling | CastVote | 6.29 | 10.29 | 26.30 | 239 | 0 |
+| 4-pooling | All | 5.48 | 10.99 | 18.96 | 2647 | 0 |
+| 5-replica | GetPoll | 7.11 | 11.33 | 13.90 | 1275 | 0 |
+| 5-replica | GetResults | 3.53 | 6.62 | 8.68 | 1328 | 0 |
+| 5-replica | CastVote | 5.88 | 9.31 | 11.87 | 258 | 0 |
+| 5-replica | All | 5.24 | 10.11 | 12.79 | 2861 | 0 |
 
 ## EXPLAIN ANALYZE execution time, ms
 
 | Stage | poll_options | my_vote | results | insert_vote |
 |---|---|---|---|---|
-| 1-baseline | 0.241 | 65.534 | 69.287 | 0.145 |
-| 2-indexes | 0.151 | 0.050 | 0.400 | 0.320 |
-| 3-partitioning | 0.100 | 0.036 | 0.212 | 0.203 |
-| 4-pooling | 0.065 | 0.038 | 0.203 | 0.039 |
-| 5-replica | 0.062 | 0.028 | 0.200 | 0.037 |
+| 1-baseline | 0.242 | 21.319 | 92.902 | 0.310 |
+| 2-indexes | 0.139 | 0.064 | 0.223 | 0.166 |
+| 3-partitioning | 0.127 | 0.062 | 0.246 | 0.366 |
+| 4-pooling | 0.050 | 0.020 | 0.219 | 0.102 |
+| 5-replica | 0.050 | 0.032 | 0.219 | 0.052 |
 
 ## Archiving the oldest 250 polls (250000 votes)
 
 | Stage | Method | Time ms |
 |---|---|---|
-| 1-baseline | DELETE FROM votes | 240.3 |
-| 2-indexes | DELETE FROM votes | 89.4 |
-| 3-partitioning | DETACH + DROP partition | 6.4 |
+| 1-baseline | DELETE FROM votes | 207.3 |
+| 2-indexes | DELETE FROM votes | 163.1 |
+| 3-partitioning | DETACH + DROP partition | 12.7 |

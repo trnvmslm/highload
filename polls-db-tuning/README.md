@@ -1,4 +1,4 @@
-# SIS #3 - Database tuning: Polls & Voting on PostgreSQL
+# SIS #3 — Database tuning: Polls & Voting on PostgreSQL
 
 Database layer of the Polls & Voting service from SIS #1 (topic T8) and SIS #2, tuned step by step for its workload:
 
@@ -86,28 +86,28 @@ All plans are in `results/plans/<stage>/`. Key lines for poll 750:
 
 ```
 Baseline:  Parallel Seq Scan on votes
-             Rows Removed by Filter: 333346   (x3 workers)
-             Buffers: shared hit=7354
-           Execution Time: 65.534 ms
+             Rows Removed by Filter: ~333,000   (x3 workers)
+             Buffers: ~7,350 pages
+           Execution Time: 21.319 ms
 
 Indexed:   Index Only Scan using votes_pkey on votes
              Index Cond: ((poll_id = 750) AND (user_id = 749))
              Heap Fetches: 0
-             Buffers: shared hit=7
-           Execution Time: 0.050 ms
+             Buffers: 7 pages
+           Execution Time: 0.064 ms
 ```
 
 **GetResults**
 
 ```
-Baseline:     Parallel Seq Scan on votes, Rows Removed by Filter: 333013 (x3)
-              Execution Time: 69.287 ms
+Baseline:     Parallel Seq Scan on votes, Rows Removed by Filter: ~333,000 (x3)
+              Execution Time: 92.902 ms
 
 Indexed:      Index Only Scan using votes_pkey on votes, rows=1000, Heap Fetches: 0
-              Execution Time: 0.400 ms
+              Execution Time: 0.223 ms
 
 Partitioned:  Index Only Scan using votes_p3_pkey on votes_p3   <- only 1 of 4 partitions
-              Execution Time: 0.212 ms
+              Execution Time: 0.246 ms
 ```
 
 **Poll options**
@@ -117,13 +117,13 @@ Baseline:  Seq Scan on poll_options, Rows Removed by Filter: 3996
 Indexed:   Bitmap Index Scan on poll_options_pkey
 ```
 
-**Insert vote:** `Conflict Arbiter Indexes: votes_pkey`. The insert itself is slower with the index (0.145 → 0.320 ms), because the index must be updated. This is the price of the index, and it is why only the indexes the workload needs were added.
+**Insert vote:** `Conflict Arbiter Indexes: votes_pkey`, so the primary key itself rejects a duplicate vote. One insert takes 0.1–0.4 ms in every stage; the difference between stages is within the noise of a single measurement. Each index still adds work to every insert, which is why only the indexes the workload needs were added.
 
 | Stage | poll_options | my_vote | results | insert_vote |
 |---|---|---|---|---|
-| 1-baseline | 0.241 | 65.534 | 69.287 | 0.145 |
-| 2-indexes | 0.151 | 0.050 | 0.400 | 0.320 |
-| 3-partitioning | 0.100 | 0.036 | 0.212 | 0.203 |
+| 1-baseline | 0.242 | 21.319 | 92.902 | 0.310 |
+| 2-indexes | 0.139 | 0.064 | 0.223 | 0.166 |
+| 3-partitioning | 0.127 | 0.062 | 0.246 | 0.366 |
 
 Execution time in ms, from one `EXPLAIN (ANALYZE, BUFFERS)` per query.
 
@@ -164,59 +164,58 @@ flowchart LR
 
 ## 8. Results
 
-Measured with PostgreSQL 16 and PgBouncer 1.22 on Linux. The primary and the replica each have 1 CPU. 4000 requests per stage after 400 warm-up requests, 16 threads. Full report: `results/report.md`.
+Measured with `docker compose` on a Windows laptop (Docker in WSL2): PostgreSQL 16, PgBouncer, each Postgres container limited to 1 CPU. 4000 requests per stage after 400 warm-up requests, 16 threads. Full report: `results/report.md`.
 
 ### All operations
 
 | Stage | p50 ms | p95 ms | p99 ms | Throughput rps |
 |---|---|---|---|---|
-| 1-baseline | 755.59 | 953.97 | 1060.46 | 23 |
-| 2-indexes | 68.22 | 104.54 | 121.35 | 232 |
-| 3-partitioning | 66.48 | 100.72 | 116.67 | 238 |
-| 4-pooling | 2.68 | 8.26 | 12.41 | 4976 |
-| 5-replica | 2.82 | 6.37 | 8.35 | 5336 |
+| 1-baseline | 1399.86 | 2095.98 | 2395.21 | 11 |
+| 2-indexes | 99.91 | 182.71 | 190.69 | 158 |
+| 3-partitioning | 100.74 | 184.32 | 193.04 | 152 |
+| 4-pooling | 5.48 | 10.99 | 18.96 | 2647 |
+| 5-replica | 5.24 | 10.11 | 12.79 | 2861 |
 
-Baseline → final: **p95 954 → 6.4 ms, p99 1060 → 8.4 ms, throughput 23 → 5336 rps.** The SIS #1 target, p99 < 100 ms, is met.
+Baseline → final: **p95 2096 → 10.1 ms, p99 2395 → 12.8 ms, throughput 11 → 2861 rps.** The SIS #1 target, p99 < 100 ms, is met.
 
 ### Per operation, p95 / p99 ms
 
 | Stage | GetPoll | GetResults | CastVote |
 |---|---|---|---|
-| 1-baseline | 977.82 / 1100.99 | 921.87 / 1003.80 | 999.27 / 1092.22 |
-| 2-indexes | 107.02 / 122.01 | 95.84 / 110.85 | 119.14 / 140.78 |
-| 3-partitioning | 104.38 / 117.11 | 91.43 / 110.75 | 111.70 / 124.69 |
-| 4-pooling | 6.16 / 8.06 | 4.31 / 6.63 | 13.46 / 16.04 |
-| 5-replica | 7.23 / 8.94 | 5.48 / 7.47 | 2.23 / 3.75 |
+| 1-baseline | 2009.47 / 2398.84 | 1999.16 / 2298.79 | 2297.46 / 2407.53 |
+| 2-indexes | 185.28 / 193.40 | 178.16 / 189.16 | 182.82 / 191.18 |
+| 3-partitioning | 186.52 / 195.52 | 180.57 / 189.49 | 187.16 / 194.25 |
+| 4-pooling | 12.40 / 21.28 | 6.93 / 9.61 | 10.29 / 26.30 |
+| 5-replica | 11.33 / 13.90 | 6.62 / 8.68 | 9.31 / 11.87 |
 
 ### Archiving the oldest 250 polls (250,000 votes)
 
 | Stage | Method | Time ms |
 |---|---|---|
-| 1-baseline | `DELETE FROM votes WHERE poll_id <= 250` | 240.3 |
-| 2-indexes | same `DELETE` | 89.4 |
-| 3-partitioning | `DETACH PARTITION` + `DROP TABLE` | 6.4 |
+| 1-baseline | `DELETE FROM votes WHERE poll_id <= 250` | 207.3 |
+| 2-indexes | same `DELETE` | 163.1 |
+| 3-partitioning | `DETACH PARTITION` + `DROP TABLE` | 12.7 |
 
 ## 9. Explanation of every gain
 
-**1 → 2, indexes: p99 1060 → 121 ms (9x), throughput 10x.**
-- Every read and the vote check did a sequential scan of 1,000,000 rows (7,354 pages, ~65 ms). Now they do an index-only scan of 7 pages (0.05–0.4 ms), more than 100 times faster.
-- The remaining ~70 ms is not the query: it is opening a new connection for every request, which is fixed in step 4.
+**1 → 2, indexes: p99 2395 → 191 ms (12x), throughput 11 → 158 rps (14x).**
+- Every read and the vote check did a sequential scan of 1,000,000 rows (~7,350 pages, 21–93 ms). Now they do an index-only scan of 7 pages (0.06–0.22 ms), hundreds of times faster.
+- The remaining ~100 ms is not the query: it is opening a new connection for every request, which is fixed in step 4.
 
-**2 → 3, partitioning: latency about the same (p99 121 → 117 ms), archiving 89 → 6 ms (14x).**
-- For point queries by `poll_id` the index was already fast. Pruning to one partition makes the results query cheaper in `EXPLAIN` (0.40 → 0.21 ms), but the request time is still dominated by connection setup.
+**2 → 3, partitioning: latency about the same (p99 191 → 193 ms), archiving 163 → 12.7 ms (13x).**
+- For point queries by `poll_id` the index was already fast. The plan shows pruning (only `votes_p3` is scanned), but reading 1,000 index entries costs the same in a big or a small index, so request time does not change.
 - The real gain is maintenance:
   - `DELETE` removes 250,000 rows one by one. It writes every removed row to WAL, and the dead rows stay in the table until `VACUUM`.
   - `DETACH` + `DROP` only changes the catalog and deletes the files.
   - At SIS #1 scale (~86 million votes per day) this is the difference between minutes or hours of `DELETE` and milliseconds.
 
-**3 → 4, pooling: p99 117 → 12.4 ms (9x), throughput 238 → 4976 rps (21x).**
-- Connection setup (TCP, SCRAM, new process) was 95 % of each request. With PgBouncer and kept connections, a request is just the query and the network round trip.
+**3 → 4, pooling: p99 193 → 19 ms (10x), throughput 152 → 2647 rps (17x).**
+- Connection setup (TCP, SCRAM, new process) was 95 % of each request (p50 100.7 → 5.5 ms). With PgBouncer and kept connections, a request is just the query and the network round trip.
 
-**4 → 5, read replica: p99 12.4 → 8.4 ms, CastVote p99 16.0 → 3.8 ms (4x), throughput +7 %.**
-- Before, 10 reads for every vote ran on the one CPU of the primary. Votes waited in the CPU queue behind reads, so CastVote had the worst latency (p50 8.3 ms).
-- Now the primary only writes, and votes are fast (p50 0.8 ms).
-- Reads became slightly slower (GetPoll p95 6.2 → 7.2 ms): now one replica CPU serves all reads. More replicas would spread them.
-- The main effect of a replica is capacity for reads and isolation of writes from read load.
+**4 → 5, read replica: p99 19.0 → 12.8 ms, CastVote p99 26.3 → 11.9 ms (2.2x), throughput +8 %.**
+- Before, 10 reads for every vote ran on the one CPU of the primary. Under that load some requests waited in the CPU queue, so the tail was long: CastVote p99 26.3 ms and GetPoll p99 21.3 ms.
+- Now reads run on the replica's CPU and the primary only writes, so the tail shrinks for all operations.
+- p50 barely changes (5.5 → 5.2 ms): a single request was already fast. The replica adds capacity and removes queueing, which shows in p99 and throughput.
 
 ## 10. How to run
 
