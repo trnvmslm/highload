@@ -1,0 +1,539 @@
+[
+  {
+    "step": "1. Hot poll results",
+    "variant": "no cache, every read from PostgreSQL",
+    "stats": {
+      "requests": 17517,
+      "ok": 17517,
+      "errors": {},
+      "p50_ms": 71.06446100010544,
+      "p95_ms": 103.0149309999615,
+      "p99_ms": 118.5725170000751,
+      "throughput_rps": 875.85
+    },
+    "extra": {
+      "db_queries_per_s": 1751.7,
+      "db_queries_per_read": 2.0
+    },
+    "timeline": []
+  },
+  {
+    "step": "1. Hot poll results",
+    "variant": "Redis cache-aside",
+    "stats": {
+      "requests": 28866,
+      "ok": 28866,
+      "errors": {},
+      "p50_ms": 43.569339999976364,
+      "p95_ms": 64.07377600021391,
+      "p99_ms": 76.79955599996902,
+      "throughput_rps": 1443.3
+    },
+    "extra": {
+      "db_queries_per_s": 0.65,
+      "db_queries_per_read": 0.00045035682117369914
+    },
+    "timeline": []
+  },
+  {
+    "step": "1. Hot poll results",
+    "variant": "in-process cache 1 s + Redis",
+    "stats": {
+      "requests": 79651,
+      "ok": 79651,
+      "errors": {},
+      "p50_ms": 14.362081000172111,
+      "p95_ms": 26.337483000133943,
+      "p99_ms": 36.28957199998695,
+      "throughput_rps": 3982.55
+    },
+    "extra": {
+      "db_queries_per_s": 0.1,
+      "db_queries_per_read": 2.510954036986353e-05
+    },
+    "timeline": []
+  },
+  {
+    "step": "2. Votes on one hot poll",
+    "variant": "counter updated in the vote transaction",
+    "stats": {
+      "requests": 19605,
+      "ok": 19605,
+      "errors": {},
+      "p50_ms": 31.223497000155476,
+      "p95_ms": 47.02352599997539,
+      "p99_ms": 59.87749099995199,
+      "throughput_rps": 980.25
+    },
+    "extra": {
+      "drain_s": 0.010307252999837146,
+      "counter_updates_per_vote": 0.9805151747003316
+    },
+    "timeline": []
+  },
+  {
+    "step": "2. Votes on one hot poll",
+    "variant": "outbox + Kafka + aggregator",
+    "stats": {
+      "requests": 19108,
+      "ok": 19108,
+      "errors": {},
+      "p50_ms": 31.692643000042153,
+      "p95_ms": 51.658176000046296,
+      "p99_ms": 63.68590699980814,
+      "throughput_rps": 955.4
+    },
+    "extra": {
+      "drain_s": 0.014289671999904385,
+      "counter_updates_per_vote": 0.06929034959179402,
+      "freshness_p50_ms": 779.6298700000079,
+      "freshness_max_ms": 1117.6721049998832
+    },
+    "timeline": []
+  },
+  {
+    "step": "3. Kafka down for 15 s",
+    "variant": "votes during the outage",
+    "stats": {
+      "requests": 14295,
+      "ok": 14295,
+      "errors": {},
+      "p50_ms": 15.908820000049673,
+      "p95_ms": 26.190408000047682,
+      "p99_ms": 35.712480000029245,
+      "throughput_rps": 953.0
+    },
+    "extra": {
+      "peak_uncounted_votes": 13913,
+      "caught_up_after_s": 7.0699796779999815
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 788.4,
+        "errors": 0,
+        "p99_ms": 38.68625699988115,
+        "uncounted_votes": 157
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 802.0,
+        "errors": 0,
+        "p99_ms": 42.106173000092895,
+        "uncounted_votes": 1146
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 1003.4,
+        "errors": 0,
+        "p99_ms": 30.21542000010413,
+        "uncounted_votes": 6196
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 867.0,
+        "errors": 0,
+        "p99_ms": 44.61733900006948,
+        "uncounted_votes": 10830
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 900.8,
+        "errors": 0,
+        "p99_ms": 44.136320999996315,
+        "uncounted_votes": 13913
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 708.0,
+        "errors": 0,
+        "p99_ms": 43.11060100008035,
+        "uncounted_votes": 170
+      }
+    ]
+  },
+  {
+    "step": "4. Redis frozen for 15 s",
+    "variant": "no circuit breaker",
+    "stats": {
+      "requests": 1969,
+      "ok": 1969,
+      "errors": {},
+      "p50_ms": 208.7526099999195,
+      "p95_ms": 223.29039300007025,
+      "p99_ms": 243.25267099993653,
+      "throughput_rps": 151.46153846153845
+    },
+    "extra": {
+      "mean_ms_all_calls": 210.73895812798213,
+      "GetResults_ok_share": 1.0,
+      "GetResults_ok_per_s": 151.46153846153845
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 1352.0,
+        "errors": 0,
+        "p99_ms": 50.48476199999641
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 904.2,
+        "errors": 0,
+        "p99_ms": 258.69382599989876
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 151.8,
+        "errors": 0,
+        "p99_ms": 229.0459800001372
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 151.0,
+        "errors": 0,
+        "p99_ms": 227.58430399994722
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 597.4,
+        "errors": 0,
+        "p99_ms": 233.0350989998351
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 1621.4,
+        "errors": 0,
+        "p99_ms": 38.12715999993088
+      }
+    ]
+  },
+  {
+    "step": "4. Redis frozen for 15 s",
+    "variant": "circuit breaker",
+    "stats": {
+      "requests": 12065,
+      "ok": 12065,
+      "errors": {},
+      "p50_ms": 33.13346400000228,
+      "p95_ms": 49.50801799986948,
+      "p99_ms": 60.63782999990508,
+      "throughput_rps": 928.0769230769231
+    },
+    "extra": {
+      "mean_ms_all_calls": 34.468805100786966,
+      "GetResults_ok_share": 1.0,
+      "GetResults_ok_per_s": 928.0769230769231
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 1606.6,
+        "errors": 0,
+        "p99_ms": 49.5866549999846
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 1251.0,
+        "errors": 0,
+        "p99_ms": 67.34814799983724
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 943.4,
+        "errors": 0,
+        "p99_ms": 58.35990299988225
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 886.0,
+        "errors": 0,
+        "p99_ms": 67.47732600001655
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 1195.6,
+        "errors": 0,
+        "p99_ms": 59.581392999916716
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 1585.0,
+        "errors": 0,
+        "p99_ms": 40.1892750001025
+      }
+    ]
+  },
+  {
+    "step": "5. Read replica frozen for 15 s",
+    "variant": "no circuit breaker",
+    "stats": {
+      "requests": 416,
+      "ok": 0,
+      "errors": {
+        "DEADLINE_EXCEEDED": 416
+      },
+      "p50_ms": NaN,
+      "p95_ms": NaN,
+      "p99_ms": NaN,
+      "throughput_rps": 0.0
+    },
+    "extra": {
+      "mean_ms_all_calls": 1004.6364514182665,
+      "GetPoll_ok_share": 0.0,
+      "GetPoll_ok_per_s": 0.0
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 913.8,
+        "errors": 0,
+        "p99_ms": 53.855091000059474
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 620.2,
+        "errors": 32,
+        "p99_ms": 50.854758000014044
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 0.0,
+        "errors": 160,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 0.0,
+        "errors": 160,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 309.8,
+        "errors": 123,
+        "p99_ms": 158.28024300003563
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 1071.6,
+        "errors": 0,
+        "p99_ms": 43.923360999997385
+      }
+    ]
+  },
+  {
+    "step": "5. Read replica frozen for 15 s",
+    "variant": "circuit breaker",
+    "stats": {
+      "requests": 12536,
+      "ok": 12536,
+      "errors": {},
+      "p50_ms": 31.620570000086445,
+      "p95_ms": 48.419549999835,
+      "p99_ms": 57.829515000094034,
+      "throughput_rps": 964.3076923076923
+    },
+    "extra": {
+      "mean_ms_all_calls": 33.17284609396859,
+      "GetPoll_ok_share": 1.0,
+      "GetPoll_ok_per_s": 964.3076923076923
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 833.0,
+        "errors": 0,
+        "p99_ms": 63.253407000047446
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 819.8,
+        "errors": 1,
+        "p99_ms": 69.9303690000761
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 841.4,
+        "errors": 0,
+        "p99_ms": 64.38491499989141
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 1008.8,
+        "errors": 0,
+        "p99_ms": 54.484599999796046
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 1009.0,
+        "errors": 0,
+        "p99_ms": 54.27233999989767
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 902.0,
+        "errors": 0,
+        "p99_ms": 68.42474800009768
+      }
+    ]
+  },
+  {
+    "step": "6. Primary frozen for 15 s",
+    "variant": "no circuit breaker",
+    "stats": {
+      "requests": 832,
+      "ok": 0,
+      "errors": {
+        "UNAVAILABLE": 832
+      },
+      "p50_ms": NaN,
+      "p95_ms": NaN,
+      "p99_ms": NaN,
+      "throughput_rps": 0.0
+    },
+    "extra": {
+      "mean_ms_all_calls": 502.781325917065,
+      "CastVote_ok_share": 0.0,
+      "CastVote_ok_per_s": 0.0,
+      "GetResults_ok_share": 1.0,
+      "GetResults_ok_per_s": 64.0
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 508.2,
+        "errors": 0,
+        "p99_ms": 69.48599999986982
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 519.6,
+        "errors": 96,
+        "p99_ms": 55.53187099985735
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 0.0,
+        "errors": 320,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 0.0,
+        "errors": 320,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 219.0,
+        "errors": 205,
+        "p99_ms": 497.49969699996655
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 646.8,
+        "errors": 0,
+        "p99_ms": 60.597097000027134
+      }
+    ]
+  },
+  {
+    "step": "6. Primary frozen for 15 s",
+    "variant": "circuit breaker",
+    "stats": {
+      "requests": 26541,
+      "ok": 0,
+      "errors": {
+        "UNAVAILABLE": 26541
+      },
+      "p50_ms": NaN,
+      "p95_ms": NaN,
+      "p99_ms": NaN,
+      "throughput_rps": 0.0
+    },
+    "extra": {
+      "mean_ms_all_calls": 7.835864228289003,
+      "CastVote_ok_share": 0.0,
+      "CastVote_ok_per_s": 0.0,
+      "GetResults_ok_share": 1.0,
+      "GetResults_ok_per_s": 2041.5384615384614
+    },
+    "timeline": [
+      {
+        "from_s": 0.0,
+        "ok_rps": 580.4,
+        "errors": 0,
+        "p99_ms": 61.210962000131985
+      },
+      {
+        "from_s": 5.0,
+        "ok_rps": 447.4,
+        "errors": 2128,
+        "p99_ms": 59.703601000137496
+      },
+      {
+        "from_s": 10.0,
+        "ok_rps": 0.0,
+        "errors": 9565,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 15.0,
+        "ok_rps": 0.0,
+        "errors": 11647,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 20.0,
+        "ok_rps": 0.0,
+        "errors": 9987,
+        "p99_ms": NaN
+      },
+      {
+        "from_s": 25.0,
+        "ok_rps": 629.4,
+        "errors": 600,
+        "p99_ms": 74.84664300000077
+      }
+    ]
+  },
+  {
+    "step": "7. Overload: 256 clients voting, DB pool of 4",
+    "variant": "no limit",
+    "stats": {
+      "requests": 14470,
+      "ok": 13646,
+      "errors": {
+        "UNAVAILABLE": 824
+      },
+      "p50_ms": 355.1107610001054,
+      "p95_ms": 460.22683899991534,
+      "p99_ms": 486.671134000062,
+      "throughput_rps": 682.3
+    },
+    "extra": {
+      "refused_mean_ms": 0.0
+    },
+    "timeline": []
+  },
+  {
+    "step": "7. Overload: 256 clients voting, DB pool of 4",
+    "variant": "at most 64 calls in flight",
+    "stats": {
+      "requests": 30527,
+      "ok": 9948,
+      "errors": {
+        "RESOURCE_EXHAUSTED": 20579
+      },
+      "p50_ms": 230.58701900004053,
+      "p95_ms": 317.39175999996405,
+      "p99_ms": 360.6077520000781,
+      "throughput_rps": 497.4
+    },
+    "extra": {
+      "refused_mean_ms": 85.61570285864255
+    },
+    "timeline": []
+  }
+]

@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polls-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: polls-relay
+  template:
+    metadata:
+      labels:
+        app: polls-relay
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: relay
+          image: polls:sis4
+          imagePullPolicy: IfNotPresent
+          command: ["polls-relay"]
+          envFrom:
+            - configMapRef:
+                name: polls-config
+            - secretRef:
+                name: polls-secrets
+          ports:
+            - name: metrics
+              containerPort: 9100
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9100
+            periodSeconds: 10
+            failureThreshold: 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polls-aggregator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: polls-aggregator
+  template:
+    metadata:
+      labels:
+        app: polls-aggregator
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: aggregator
+          image: polls:sis4
+          imagePullPolicy: IfNotPresent
+          command: ["polls-aggregator"]
+          envFrom:
+            - configMapRef:
+                name: polls-config
+            - secretRef:
+                name: polls-secrets
+          ports:
+            - name: metrics
+              containerPort: 9100
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9100
+            periodSeconds: 10
+            failureThreshold: 6

@@ -1,0 +1,6 @@
+Index Only Scan using votes_p3_pkey on votes_p3 votes  (cost=0.42..4.44 rows=1 width=2) (actual time=0.014..0.015 rows=1 loops=1)
+  Index Cond: ((poll_id = '750'::smallint) AND (user_id = '749'::smallint))
+  Heap Fetches: 0
+  Buffers: shared hit=4
+Planning Time: 0.036 ms
+Execution Time: 0.020 ms

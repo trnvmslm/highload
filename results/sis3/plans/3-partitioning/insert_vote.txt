@@ -1,0 +1,11 @@
+Insert on votes  (cost=0.00..0.01 rows=0 width=0) (actual time=0.206..0.206 rows=0 loops=1)
+  Conflict Resolution: NOTHING
+  Conflict Arbiter Indexes: votes_pkey
+  Tuples Inserted: 1
+  Conflicting Tuples: 0
+  Buffers: shared hit=72
+  ->  Result  (cost=0.00..0.01 rows=1 width=22) (actual time=0.001..0.001 rows=1 loops=1)
+Planning:
+  Buffers: shared hit=47
+Planning Time: 0.103 ms
+Execution Time: 0.366 ms

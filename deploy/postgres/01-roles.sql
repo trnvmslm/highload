@@ -1,0 +1,3 @@
+CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'replicator';
+CREATE DATABASE polls_bench OWNER polls;
+CREATE DATABASE polls_test OWNER polls;
